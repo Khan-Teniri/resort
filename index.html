@@ -1,117 +1,176 @@
+<!-- ══ JAVASCRIPT ════════════════════════════════════ -->
 <script>
-  /* ── Hero slider ──────────────────────────────────── */
-  (function () {
-    const hero     = document.getElementById('hero');
-    const slides   = document.querySelectorAll('.hero-slide');
-    const dotsWrap = document.getElementById('heroDots');
+/* ── Hero slider ─────────────────────────────────── */
+(function () {
+  const hero = document.getElementById('hero');
+  const slides = document.querySelectorAll('.hero-slide');
+  const dotsWrap = document.getElementById('heroDots');
 
-    if (!hero || slides.length === 0) return;
+  if (!hero || !dotsWrap || slides.length === 0) {
+    console.warn('Hero slider: необходимые элементы не найдены.');
+    return;
+  }
 
-    let current = 0;
-    let timer;
+  let current = 0;
+  let timer = null;
 
-    if (dotsWrap) {
-      dotsWrap.innerHTML = '';
-      slides.forEach((_, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'hero-dot' + (i === 0 ? ' active' : '');
-        btn.setAttribute('aria-label', 'Слайд ' + (i + 1));
-        btn.addEventListener('click', () => {
-          goTo(i);
-          resetTimer();
-        });
-        dotsWrap.appendChild(btn);
-      });
+  // Создание точек навигации
+  slides.forEach((slide, i) => {
+    const btn = document.createElement('button');
+
+    btn.className = 'hero-dot' + (i === 0 ? ' active' : '');
+    btn.setAttribute('aria-label', 'Слайд ' + (i + 1));
+
+    btn.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(btn);
+  });
+
+  const dots = dotsWrap.querySelectorAll('.hero-dot');
+
+  function goTo(idx) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+
+    current = (idx + slides.length) % slides.length;
+
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  function next() {
+    goTo(current + 1);
+  }
+
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(next, 4000);
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
     }
+  }
 
-    function goTo(idx) {
-      slides[current].classList.remove('active');
-      dotsWrap?.children[current]?.classList.remove('active');
+  hero.addEventListener('mouseenter', stopTimer);
+  hero.addEventListener('mouseleave', startTimer);
 
-      current = (idx + slides.length) % slides.length;
+  startTimer();
+})();
 
-      slides[current].classList.add('active');
-      dotsWrap?.children[current]?.classList.add('active');
-    }
 
-    function startTimer() {
-      if (slides.length > 1) {
-        timer = setInterval(() => goTo(current + 1), 4000);
-      }
-    }
-    function stopTimer()  { clearInterval(timer); }
-    function resetTimer() { stopTimer(); startTimer(); }
+/* ── Barnhouse carousel ──────────────────────────── */
+(function () {
+  const track = document.getElementById('barnTrack');
+  const dotsWrap = document.getElementById('barnDots');
+  const btnPrev = document.getElementById('barnPrev');
+  const btnNext = document.getElementById('barnNext');
+  const carousel = document.getElementById('barnCarousel');
 
-    hero.addEventListener('mouseenter', stopTimer);
-    hero.addEventListener('mouseleave', startTimer);
-    startTimer();
-  })();
+  if (!track || !dotsWrap || !btnPrev || !btnNext || !carousel) {
+    console.warn('Barnhouse carousel: необходимые элементы не найдены.');
+    return;
+  }
 
-  /* ── Barnhouse carousel ───────────────────────────── */
-  (function () {
-    const carousel = document.getElementById('barnCarousel');
-    const track    = document.getElementById('barnTrack');
-    const slides   = track ? track.querySelectorAll('.barn-slide') : [];
-    const dotsWrap = document.getElementById('barnDots');
-    const btnPrev  = document.getElementById('barnPrev');
-    const btnNext  = document.getElementById('barnNext');
+  const slides = track.querySelectorAll('.barn-slide');
 
-    if (!carousel || !track || slides.length === 0) return;
+  if (slides.length === 0) {
+    console.warn('Barnhouse carousel: слайды не найдены.');
+    return;
+  }
 
-    let current = 0;
-    let timer;
+  let current = 0;
+  let timer = null;
 
-    if (dotsWrap) {
-      dotsWrap.innerHTML = '';
-      slides.forEach((_, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'barn-dot' + (i === 0 ? ' active' : '');
-        btn.setAttribute('aria-label', 'Слайд ' + (i + 1));
-        btn.addEventListener('click', () => {
-          goTo(i);
-          resetTimer();
-        });
-        dotsWrap.appendChild(btn);
-      });
-    }
+  // Создание точек навигации
+  slides.forEach((slide, i) => {
+    const btn = document.createElement('button');
 
-    function goTo(idx) {
-      current = (idx + slides.length) % slides.length;
-      track.style.transform = 'translateX(-' + current * 100 + '%)';
-      dotsWrap?.querySelectorAll('.barn-dot').forEach((d, i) =>
-        d.classList.toggle('active', i === current)
-      );
-    }
+    btn.className = 'barn-dot' + (i === 0 ? ' active' : '');
+    btn.setAttribute('aria-label', 'Слайд ' + (i + 1));
 
-    function startTimer() {
-      if (slides.length > 1) {
-        timer = setInterval(() => goTo(current + 1), 4500);
-      }
-    }
-    function stopTimer()  { clearInterval(timer); }
-    function resetTimer() { stopTimer(); startTimer(); }
-
-    btnPrev?.addEventListener('click', () => { goTo(current - 1); resetTimer(); });
-    btnNext?.addEventListener('click', () => { goTo(current + 1); resetTimer(); });
-
-    carousel.addEventListener('mouseenter', stopTimer);
-    carousel.addEventListener('mouseleave', startTimer);
-
-    let startX = 0;
-    carousel.addEventListener('touchstart', e => {
-      startX = e.touches[0].clientX;
-    }, { passive: true });
-
-    carousel.addEventListener('touchend', e => {
-      const diff = startX - e.changedTouches[0].clientX;
-      if (Math.abs(diff) > 40) {
-        goTo(current + (diff > 0 ? 1 : -1));
-        resetTimer();
-      }
+    btn.addEventListener('click', () => {
+      goTo(i);
+      resetTimer();
     });
 
+    dotsWrap.appendChild(btn);
+  });
+
+  const dots = dotsWrap.querySelectorAll('.barn-dot');
+
+  function goTo(idx) {
+    current = (idx + slides.length) % slides.length;
+
+    track.style.transform = `translateX(-${current * 100}%)`;
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+    });
+  }
+
+  function next() {
+    goTo(current + 1);
+  }
+
+  function prev() {
+    goTo(current - 1);
+  }
+
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(next, 4500);
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function resetTimer() {
+    stopTimer();
     startTimer();
-  })();
+  }
+
+  btnPrev.addEventListener('click', () => {
+    prev();
+    resetTimer();
+  });
+
+  btnNext.addEventListener('click', () => {
+    next();
+    resetTimer();
+  });
+
+  carousel.addEventListener('mouseenter', stopTimer);
+  carousel.addEventListener('mouseleave', startTimer);
+
+  // Управление свайпами
+  let startX = 0;
+
+  carousel.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+  }, { passive: true });
+
+  carousel.addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+
+    if (Math.abs(diff) > 40) {
+      goTo(current + (diff > 0 ? 1 : -1));
+      resetTimer();
+    }
+  }, { passive: true });
+
+  startTimer();
+})();
+
+
+/* ── Общая защита от ошибок ──────────────────────── */
+window.addEventListener('error', function (e) {
+  console.error('Ошибка сайта:', e.message, e.filename, e.lineno);
+});
 </script>
