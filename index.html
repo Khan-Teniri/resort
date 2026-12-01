@@ -13,7 +13,6 @@
 <meta property="og:description" content="Живая трансляция, барнхаусы, меню и бронирование." />
 <meta property="og:image" content="preview.jpg" />
 
-<link rel="preconnect" href="https://images.unsplash.com" crossorigin />
 <link rel="preconnect" href="https://sm.bb.kg" crossorigin />
 
 <style>
@@ -498,7 +497,7 @@
   .menu-modal {
     position: fixed;
     inset: 0;
-    z-index: 200;
+    z-index: 1000;
     display: flex;
     flex-direction: column;
     background: var(--bg);
@@ -533,6 +532,9 @@
     border: 0;
     display: block;
   }
+
+  .brand-logo { height: 44px; width: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }
+  .brand.has-logo .brand-mark { display: none; }
 </style>
 </head>
 <body>
@@ -542,31 +544,31 @@
 
   <!-- 1. Фото -->
   <div class="hero-slide is-active">
-    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000&q=80"
-         alt="Горный пейзаж Хан-Теңири" fetchpriority="high" />
+    <img src="hero-1.png" alt="Горный пейзаж Хан-Тенири" fetchpriority="high" />
   </div>
 
-  <!-- 2. Видео (автовоспроизведение без звука) — замените src -->
+  <!-- 2. Видео (автовоспроизведение без звука) -->
   <div class="hero-slide">
-    <video muted playsinline preload="metadata" poster="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=80">
-      <source src="hero-video.mp4" type="video/mp4" />
+    <video muted playsinline preload="metadata" poster="hero-2.png">
+      <source src="hero.mp4" type="video/mp4" />
     </video>
   </div>
 
   <!-- 3. Фото -->
   <div class="hero-slide">
-    <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1000&q=80"
-         alt="Отдых на природе" />
+    <img src="hero-2.png" alt="Отдых на природе" loading="lazy" />
   </div>
 
-  <!-- ЛОГОТИП -->
-  <!-- Когда будет файл: <div class="brand"><img src="logo.png" alt="Хан-Теңири" style="height:44px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))"></div> -->
+  <!-- ЛОГОТИП: logo.png; если файла нет — показывается текстовая метка -->
   <div class="brand">
+    <img class="brand-logo" src="logo.png" alt="Хан-Тенири"
+         onload="this.parentNode.classList.add('has-logo')"
+         onerror="this.remove()" />
     <div class="brand-mark">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M14 6l-3.5 5.5L13 14l-4.5 7h11L14 6zM7 4L2 22h4l1.5-6L9 9 7 4z"/>
       </svg>
-      Хан-Теңири
+      Хан-Тенири
     </div>
   </div>
 
@@ -619,21 +621,15 @@
       <h2 class="label">Барнхаусы</h2>
       <div class="barn" id="barn" role="region" aria-label="Фотографии барнхаусов" aria-roledescription="карусель">
         <div class="barn-track" id="barnTrack">
-
-          <div class="barn-slide">
-            <img src="https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=700&q=80" alt="Барнхаус — вид снаружи" loading="lazy" />
-          </div>
-
-          <div class="barn-slide">
-            <video muted playsinline loop preload="none" poster="https://images.unsplash.com/photo-1521401830884-6c03c1c87ebb?w=700&q=80">
-              <source src="barn-video.mp4" type="video/mp4" />
-            </video>
-          </div>
-
-          <div class="barn-slide">
-            <img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=700&q=80" alt="Барнхаус — интерьер" loading="lazy" />
-          </div>
-
+          <div class="barn-slide"><img src="barn-1.png" alt="Барнхаус — вид снаружи" loading="lazy" /></div>
+          <div class="barn-slide"><video muted playsinline loop preload="none" poster="barn-2.png"><source src="barn.mp4" type="video/mp4" /></video></div>
+          <div class="barn-slide"><img src="barn-2.png" alt="Барнхаус — фото 2" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-3.png" alt="Барнхаус — фото 3" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-4.png" alt="Барнхаус — фото 4" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-5.png" alt="Барнхаус — фото 5" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-6.png" alt="Барнхаус — фото 6" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-7.png" alt="Барнхаус — фото 7" loading="lazy" /></div>
+          <div class="barn-slide"><img src="barn-8.png" alt="Барнхаус — фото 8" loading="lazy" /></div>
         </div>
 
         <button class="barn-nav" data-dir="prev" id="barnPrev" type="button" aria-label="Предыдущий слайд">&#8249;</button>
