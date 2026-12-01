@@ -1,310 +1,810 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Хан‑Теңири — Центр отдыха</title>
-<meta name="description" content="Центр отдыха Хан-Теңири в горах Кыргызстана. Барнхаусы, домики, баня и отдых круглый год.">
-<meta name="author" content="Khanteniri Resort">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#242347" />
+<title>ХАН-ТЕҢИРИ — центр отдыха</title>
+<meta name="description" content="ХАН-ТЕҢИРИ — центр отдыха. Живая трансляция с камер, барнхаусы, меню и бронирование." />
+
+<!-- Open Graph / соцсети -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ХАН-ТЕҢИРИ — центр отдыха" />
+<meta property="og:description" content="Живая трансляция, барнхаусы, меню и бронирование." />
+<meta property="og:image" content="preview.jpg" />
+
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+<link rel="preconnect" href="https://sm.bb.kg" crossorigin />
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial, Helvetica, sans-serif}
+  /* ── Токены ───────────────────────────────────────── */
+  :root {
+    --bg:          hsl(205 40% 90%);
+    --surface:     hsl(0 0% 100%);
+    --ink:         hsl(240 42% 22%);
+    --ink-soft:    hsl(240 25% 40%);
+    --muted:       hsl(240 12% 58%);
+    --line:        hsl(240 25% 85%);
+    --radius-sm:   8px;
+    --radius-md:   14px;
+    --radius-lg:   22px;
+    --shadow-soft: 0 1px 3px hsl(240 30% 15% / .08), 0 4px 14px hsl(240 30% 15% / .07);
+    --shadow-card: 0 4px 20px hsl(240 30% 15% / .16);
+    --ease:        220ms cubic-bezier(.4, 0, .2, 1);
+  }
 
-body{
-background:url("bg.jpeg") center/cover no-repeat fixed;
-display:flex;
-justify-content:center;
-align-items:flex-start;
-padding:30px 10px;
-}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-.container{
-width:100%;
-max-width:420px;
-background:rgba(255,255,255,0.96);
-backdrop-filter:blur(6px);
-border-radius:30px;
-padding:25px 20px 30px;
-box-shadow:0 10px 40px rgba(0,0,0,0.25);
-text-align:center;
-}
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 200px; /* запас, чтобы панель не закрывала футер */
+  }
 
-.logo{
-width:110px;
-margin:0 auto 15px;
-display:block;
-}
+  img, video { display: block; max-width: 100%; }
 
-.title{
-font-size:28px;
-font-weight:700;
-margin-bottom:5px;
-text-transform:uppercase;
-}
+  .container {
+    width: min(100%, 480px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
 
-.subtitle{
-color:#777;
-margin-bottom:25px;
-}
+  /* ── Заголовки секций ─────────────────────────────── */
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
 
-.about{
-text-align:left;
-font-size:15px;
-line-height:1.6;
-margin-bottom:25px;
-color:#333;
-}
+  /* ══ HERO ═════════════════════════════════════════ */
+  .hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 6 / 5;
+    max-height: 62vh;
+    overflow: hidden;
+    background: hsl(240 44% 12%);
+    isolation: isolate;
+  }
 
-.about p{margin-bottom:10px}
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+  .hero-slide.is-active { opacity: 1; }
 
-.section-title{
-font-size:18px;
-font-weight:600;
-margin:25px 0 15px;
-color:#333;
-}
+  .hero-slide img,
+  .hero-slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-.btn{
-display:flex;
-align-items:center;
-padding:16px 18px;
-margin-bottom:15px;
-border-radius:15px;
-text-decoration:none;
-color:white;
-font-weight:600;
-font-size:17px;
-transition:0.25s;
-}
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      hsl(240 44% 12% / .45) 0%,
+      transparent 32%,
+      hsl(240 44% 12% / .15) 55%,
+      hsl(240 44% 12% / .82) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
 
-.btn:hover{transform:scale(1.02)}
+  /* Логотип-текст (замените на <img>, когда будет файл) */
+  <div class="brand"> <img src="logo.png" ...> </div>
+  }
 
-.instagram,.whatsapp,.youtube{background:#5e9ea7}
+  .hero-text {
+    position: absolute;
+    bottom: 42px;
+    left: 0; right: 0;
+    text-align: center;
+    color: #fff;
+    z-index: 3;
+    padding-inline: 20px;
+  }
+  .hero-eyebrow {
+    font-size: .74rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    opacity: .82;
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-size: clamp(1.85rem, 8.5vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: .015em;
+    text-shadow: 0 2px 18px hsl(0 0% 0% / .45);
+  }
+  .hero-sub {
+    font-size: .82rem;
+    letter-spacing: .2em;
+    text-transform: lowercase;
+    opacity: .78;
+    margin-top: 6px;
+  }
 
-.icon{
-width:36px;
-height:36px;
-margin-right:14px;
-}
+  /* Точки навигации героя */
+  .dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0;
+    z-index: 4;
+  }
+  /* кнопка 24x24 — комфортная зона нажатия, точка внутри 7px */
+  .dot {
+    width: 24px; height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dot::after {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: hsl(0 0% 100% / .4);
+    transition: background var(--ease), transform var(--ease);
+  }
+  .dot.is-active::after { background: hsl(0 0% 100% / .95); transform: scale(1.35); }
+  .dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 50%; }
 
-.btn-text{text-align:left}
+  /* ══ ТРАНСЛЯЦИЯ + БАРНХАУСЫ ══════════════════════ */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+    padding-block: 18px 6px;
+  }
 
-.btn-text span{
-font-weight:400;
-font-size:14px;
-display:block;
-margin-top:2px;
-}
+  .live-col { display: flex; flex-direction: column; }
+  .live-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .live-frame {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 72px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: hsl(240 40% 20%);
+    box-shadow: var(--shadow-soft);
+  }
+  .live-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
 
-/* КАРУСЕЛЬ */
-.carousel{
-margin-top:10px;
-width:100%;
-border-radius:20px;
-overflow:hidden;
-box-shadow:0 15px 40px rgba(0,0,0,0.35);
-background:#f0f0f0;
-position:relative;
-}
+  /* Прямой эфир — индикатор */
+  .live-badge {
+    position: absolute;
+    top: 6px; left: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: hsl(0 72% 48%);
+    color: #fff;
+    font-size: .52rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .live-badge::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 
-.carousel img{
-width:100%;
-height:auto;
-position:absolute;
-top:0;
-left:0;
-opacity:0;
-transition:opacity 0.6s ease-in-out;
-}
+  /* Барнхаусы */
+  .barn-col { display: flex; flex-direction: column; }
+  .barn {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: hsl(240 44% 20%);
+    box-shadow: var(--shadow-card);
+    touch-action: pan-y;
+  }
+  .barn-track {
+    display: flex;
+    height: 100%;
+    transition: transform 420ms cubic-bezier(.4, 0, .2, 1);
+  }
+  .barn-slide { flex: 0 0 100%; height: 100%; }
 
-.carousel img.active{
-opacity:1;
-position:relative;
-}
+  .barn-slide img,
+  .barn-slide video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
 
-/* КНОПКА МЕНЮ */
-.menu-btn{
-background:#333;
-border:none;
-width:100%;
-cursor:pointer;
-}
+  .barn-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px; height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: hsl(0 0% 100% / .8);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+    transition: background var(--ease), opacity var(--ease);
+  }
+  .barn-nav:hover { background: #fff; }
+  .barn-nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .barn-nav[data-dir="prev"] { left: 6px; }
+  .barn-nav[data-dir="next"] { right: 6px; }
 
-/* МОДАЛЬНОЕ ОКНО */
-.menu-modal{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.85);
-display:none;
-justify-content:center;
-align-items:center;
-z-index:9999;
-padding:15px;
-}
+  .barn .dots { bottom: 4px; z-index: 2; }
+  .barn .dot { width: 24px; height: 24px; }
+  .barn .dot::after { width: 6px; height: 6px; }
 
-.menu-wrapper{
-width:100%;
-max-width:480px;
-height:85vh;
-background:#0d1b2a;
-border-radius:20px;
-position:relative;
-overflow:hidden;
-box-shadow:0 10px 30px rgba(0,0,0,0.5);
-}
+  /* ══ МЕНЮ ════════════════════════════════════════ */
+  .menu { padding-block: 22px 8px; }
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 9px 12px 9px 9px;
+    box-shadow: var(--shadow-soft);
+    transition: transform var(--ease), box-shadow var(--ease);
+  }
+  .menu-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-card); }
 
-.menu-iframe{
-width:100%;
-height:100%;
-border:none;
-}
+  .menu-thumb {
+    width: 52px; height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .menu-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-.menu-close{
-position:absolute;
-top:12px;
-right:12px;
-background:rgba(0,0,0,0.6);
-border:none;
-color:white;
-font-size:26px;
-width:36px;
-height:36px;
-border-radius:50%;
-cursor:pointer;
-z-index:10000;
-display:flex;
-align-items:center;
-justify-content:center;
-}
+  .menu-body { flex: 1; min-width: 0; }
+  .menu-name {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-desc {
+    font-size: .74rem;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-price {
+    font-size: .76rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
 
-/* ОНЛАЙН-КАМЕРЫ */
-.camera{
-margin-bottom:15px;
-border-radius:20px;
-overflow:hidden;
-box-shadow:0 15px 40px rgba(0,0,0,0.35);
-background:#000;
-}
+  /* ══ ПЛАВАЮЩАЯ ПАНЕЛЬ ════════════════════════════ */
+  .float-panel {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 9px;
+    border-radius: 999px;
+    background: hsl(240 30% 78% / .55);
+    border: 1px solid hsl(0 0% 100% / .45);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    box-shadow: 0 6px 24px hsl(240 30% 15% / .22);
+    z-index: 900;
+  }
 
-.camera iframe{
-display:block;
-width:100%;
-aspect-ratio:16/9;
-border:0;
-}
+  .float-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #fff;
+    transition: transform var(--ease), filter var(--ease);
+  }
+  .float-btn:hover  { transform: scale(1.08); filter: brightness(1.08); }
+  .float-btn:active { transform: scale(.95); }
+  .float-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-.camera-label{
-font-size:14px;
-font-weight:600;
-color:#5e9ea7;
-margin:0 0 8px;
-text-align:left;
-}
+  .float-btn svg { width: 20px; height: 20px; fill: #fff; flex-shrink: 0; }
+  .float-btn span {
+    font-size: .5rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+    text-shadow: 0 1px 2px hsl(0 0% 0% / .25);
+  }
 
+  .float-btn--ig   { background: linear-gradient(135deg, #f9ce34 0%, #ee2a7b 48%, #6228d7 100%); }
+  .float-btn--wa   { background: #25d366; }
+  .float-btn--2gis { background: #7cb518; }
+
+  /* ══ ФУТЕР ═══════════════════════════════════════ */
+  .footer {
+    text-align: center;
+    padding: 18px 0 10px;
+    font-size: .7rem;
+    color: var(--muted);
+  }
+
+  /* ══ АДАПТИВ ═════════════════════════════════════ */
+  @media (min-width: 768px) {
+    .container { width: min(100%, 760px); }
+    .hero { aspect-ratio: 16 / 8; max-height: 440px; }
+    .hero-text { bottom: 56px; }
+    .hero-title { font-size: 3rem; }
+    .split { gap: 20px; }
+    .live-frame { min-height: 120px; }
+    .menu-item { padding: 11px 16px 11px 11px; }
+    .menu-thumb { width: 60px; height: 60px; }
+    .float-panel { right: 26px; bottom: 26px; }
+    body { padding-bottom: 140px; }
+  }
+
+  @media (max-width: 960px) {
+    /* плавающая панель не должна перекрывать текст карточек */
+    .menu-list { padding-right: 62px; }
+  }
+
+  @media (max-width: 359px) {
+    .float-btn { width: 44px; height: 44px; }
+    .float-btn span { font-size: .45rem; }
+    .menu-thumb { width: 44px; height: 44px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
 
-<div class="container">
-    <img src="Logo.png" class="logo" alt="Khanteniri Resort">
-    <h1 class="title">ХАН‑ТЕҢИРИ</h1>
-    <p class="subtitle">Центр отдыха</p>
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="hero" aria-label="Главный слайдер">
 
-    <div class="about">
-        <p><b>Хан‑Теңири</b> — это центр отдыха в горах Кыргызстана. У нас можно отдохнуть в стильных барнхаусах, снять домик на любой день и насладиться природой.</p>
-        <p>На территории есть уютные гостевые дома, баня, красивые виды на горы и отдых круглый год — летом и зимой.</p>
-        <p><b>Телефон:</b> +996 706 766 767</p>
+  <!-- 1. Фото -->
+  <div class="hero-slide is-active">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000&q=80"
+         alt="Горный пейзаж Хан-Теңири" fetchpriority="high" />
+  </div>
+
+  <!-- 2. Видео (автовоспроизведение без звука) — замените src -->
+  <div class="hero-slide">
+    <video muted playsinline preload="metadata" poster="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=80">
+      <source src="hero-video.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- 3. Фото -->
+  <div class="hero-slide">
+    <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1000&q=80"
+         alt="Отдых на природе" />
+  </div>
+
+  <!-- ЛОГОТИП -->
+  <!-- Когда будет файл: <div class="brand"><img src="logo.png" alt="Хан-Теңири" style="height:44px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))"></div> -->
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 6l-3.5 5.5L13 14l-4.5 7h11L14 6zM7 4L2 22h4l1.5-6L9 9 7 4z"/>
+      </svg>
+      Хан-Теңири
     </div>
+  </div>
 
-    <a class="btn instagram" href="https://www.instagram.com/khanteniri.resort/" target="_blank">
-        <img class="icon" src="instagram.png" alt="Instagram">
-        <div class="btn-text">Instagram<span>@khanteniri.resort</span></div>
-    </a>
+  <div class="hero-text">
+    <p class="hero-eyebrow">Добро пожаловать!</p>
+    <h1 class="hero-title">ХАН-ТЕҢИРИ</h1>
+    <p class="hero-sub">центр отдыха</p>
+  </div>
 
-    <a class="btn whatsapp" href="https://wa.me/996555766676" target="_blank">
-        <img class="icon" src="whatsapp.png" alt="WhatsApp">
-        <div class="btn-text">WhatsApp<span>Написать сообщение</span></div>
-    </a>
+  <div class="dots" id="heroDots" role="tablist" aria-label="Слайды"></div>
+</section>
 
-    <a class="btn youtube" href="https://www.youtube.com/@khanteniri.resort" target="_blank">
-        <img class="icon" src="youtube.png" alt="YouTube">
-        <div class="btn-text">YouTube<span>khanteniri.resort</span></div>
-    </a>
+<main class="container">
 
-    <!-- КНОПКА МЕНЮ -->
-    <button class="btn menu-btn" onclick="openMenu()">
-        <img class="icon" src="menu-icon.png" alt="Меню">
-        <div class="btn-text">Меню<span>Открыть веб-меню</span></div>
-    </button>
+  <!-- ══════════ ТРАНСЛЯЦИЯ + БАРНХАУСЫ ══════════ -->
+  <section class="split">
 
-    <!-- МОДАЛЬНОЕ ОКНО С ИНТЕРАКТИВНЫМ МЕНЮ -->
-    <div id="menuModal" class="menu-modal">
-        <div class="menu-wrapper">
-            <button class="menu-close" onclick="closeMenu()">×</button>
-            <iframe src="https://takumi3000.github.io/menuAlaArcha/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAackb_GixqK7EY17NYvrOKZ8jdzaU2oVzPn4Eow_0NKB3-KEjxdulGVtOpOfVw_aem_BGEJ5wTofjZGdbVW2apZ7Q" class="menu-iframe"></iframe>
+    <div class="live-col">
+      <h2 class="label">Живая трансляция</h2>
+      <div class="live-stack">
+
+        <div class="live-frame">
+          <span class="live-badge">Live</span>
+          <iframe src="https://sm.bb.kg/camera_embed.php?token=37e288478a02d83807464e0da90c41af9382f0c8445bfc546a546e05fbcd3c3d"
+                  title="Панорама 1"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
         </div>
+
+        <div class="live-frame">
+          <span class="live-badge">Live</span>
+          <iframe src="https://sm.bb.kg/camera_embed.php?token=cf88b4bc789639da5a5845f729e7009438361a2f7650993704a67fc9059aab30"
+                  title="Панорама 2"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+
+        <div class="live-frame">
+          <span class="live-badge">Live</span>
+          <iframe src="https://sm.bb.kg/camera_embed.php?token=7a0a197b418468af4704eaa3cd384f78adf927601d45f337d5f892e08235fb89"
+                  title="Канатная дорога"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+
+      </div>
     </div>
 
-    <h2 class="section-title">Фото территории</h2>
-    <div class="carousel">
-        <img src="photo1.jpg" class="active" loading="eager" decoding="async">
-        <img src="photo2.jpg" loading="lazy" decoding="async">
-        <img src="photo3.jpg" loading="lazy" decoding="async">
-        <img src="photo4.jpg" loading="lazy" decoding="async">
+    <div class="barn-col">
+      <h2 class="label">Барнхаусы</h2>
+      <div class="barn" id="barn" role="region" aria-label="Фотографии барнхаусов" aria-roledescription="карусель">
+        <div class="barn-track" id="barnTrack">
+
+          <div class="barn-slide">
+            <img src="https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=700&q=80" alt="Барнхаус — вид снаружи" loading="lazy" />
+          </div>
+
+          <div class="barn-slide">
+            <video muted playsinline loop preload="none" poster="https://images.unsplash.com/photo-1521401830884-6c03c1c87ebb?w=700&q=80">
+              <source src="barn-video.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <div class="barn-slide">
+            <img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=700&q=80" alt="Барнхаус — интерьер" loading="lazy" />
+          </div>
+
+        </div>
+
+        <button class="barn-nav" data-dir="prev" id="barnPrev" type="button" aria-label="Предыдущий слайд">&#8249;</button>
+        <button class="barn-nav" data-dir="next" id="barnNext" type="button" aria-label="Следующий слайд">&#8250;</button>
+        <div class="dots" id="barnDots"></div>
+      </div>
     </div>
 
-    <h2 class="section-title">Барнхаусы</h2>
-    <div class="carousel">
-        <img src="photo_b1.jpeg" class="active" loading="eager" decoding="async">
-        <img src="photo_b2.jpeg" loading="lazy" decoding="async">
-        <img src="photo_b3.jpeg" loading="lazy" decoding="async">
-    </div>
-    <h2 class="section-title">Онлайн-камеры</h2>
-    <p class="about" style="margin-bottom:15px;font-size:14px;color:#777;text-align:center">
-        Смотрите территорию и трассу канатной дороги в реальном времени.
-    </p>
+  </section>
 
-    <div class="camera-label">Панорама 1</div>
-    <div class="camera">
-        <iframe src="https://sm.bb.kg/camera_embed.php?token=37e288478a02d83807464e0da90c41af9382f0c8445bfc546a546e05fbcd3c3d" title="Панорама 1" style="width:100%;aspect-ratio:16/9;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
-    </div>
+  <!-- ══════════ МЕНЮ ══════════ -->
+  <section class="menu" id="menu">
+    <h2 class="label">Меню</h2>
+    <div class="menu-list">
 
-    <div class="camera-label">Панорама 2</div>
-    <div class="camera">
-        <iframe src="https://sm.bb.kg/camera_embed.php?token=cf88b4bc789639da5a5845f729e7009438361a2f7650993704a67fc9059aab30" title="Панорама 2" style="width:100%;aspect-ratio:16/9;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
-    </div>
+      <div class="menu-item">
+        <div class="menu-thumb"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=120&q=80" alt="" loading="lazy" /></div>
+        <div class="menu-body">
+          <div class="menu-name">Блюдо 1</div>
+          <div class="menu-desc">Описание появится позже</div>
+          <div class="menu-price">Цена уточняется</div>
+        </div>
+      </div>
 
-    <div class="camera-label">Канатная дорога</div>
-    <div class="camera">
-        <iframe src="https://sm.bb.kg/camera_embed.php?token=7a0a197b418468af4704eaa3cd384f78adf927601d45f337d5f892e08235fb89" title="Канатная дорога" style="width:100%;aspect-ratio:16/9;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <div class="menu-item">
+        <div class="menu-thumb"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=120&q=80" alt="" loading="lazy" /></div>
+        <div class="menu-body">
+          <div class="menu-name">Блюдо 2</div>
+          <div class="menu-desc">Описание появится позже</div>
+          <div class="menu-price">Цена уточняется</div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-thumb"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=120&q=80" alt="" loading="lazy" /></div>
+        <div class="menu-body">
+          <div class="menu-name">Блюдо 3</div>
+          <div class="menu-desc">Описание появится позже</div>
+          <div class="menu-price">Цена уточняется</div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-thumb"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=120&q=80" alt="" loading="lazy" /></div>
+        <div class="menu-body">
+          <div class="menu-name">Блюдо 4</div>
+          <div class="menu-desc">Описание появится позже</div>
+          <div class="menu-price">Цена уточняется</div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-thumb"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=120&q=80" alt="" loading="lazy" /></div>
+        <div class="menu-body">
+          <div class="menu-name">Блюдо 5</div>
+          <div class="menu-desc">Описание появится позже</div>
+          <div class="menu-price">Цена уточняется</div>
+        </div>
+      </div>
+
     </div>
+  </section>
+
+  <footer class="footer">
+    © ХАН-ТЕҢИРИ — центр отдыха
+  </footer>
+
+</main>
+
+<!-- ══════════ ПЛАВАЮЩАЯ ПАНЕЛЬ ══════════ -->
+<div class="float-panel">
+
+  <a class="float-btn float-btn--ig"
+     href="https://www.instagram.com/khanteniri.resort"
+     target="_blank" rel="noopener noreferrer"
+     aria-label="Instagram: @khanteniri.resort">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.975.975 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.975.975-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.975-.975-1.246-2.242-1.308-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.975-.975 2.242-1.246 3.608-1.308C8.416 2.175 8.796 2.163 12 2.163zm0-2.163C8.741 0 8.332.014 7.052.072 5.197.157 3.355.673 2.014 2.014.673 3.355.157 5.197.072 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.085 1.855.601 3.697 1.942 5.038 1.341 1.341 3.183 1.857 5.038 1.942C8.332 23.986 8.741 24 12 24s3.668-.014 4.948-.072c1.855-.085 3.697-.601 5.038-1.942 1.341-1.341 1.857-3.183 1.942-5.038.058-1.28.072-1.689.072-4.948s-.014-3.668-.072-4.948c-.085-1.855-.601-3.697-1.942-5.038C20.645.673 18.803.157 16.948.072 15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+    </svg>
+    <span>Instagram</span>
+  </a>
+
+  <a class="float-btn float-btn--wa"
+     href="https://wa.me/996705090701"
+     target="_blank" rel="noopener noreferrer"
+     aria-label="WhatsApp: +996 705 090 701">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+    </svg>
+    <span>Whatsapp</span>
+  </a>
+
+  <a class="float-btn float-btn--2gis"
+     href="https://go.2gis.com/RrEiC"
+     target="_blank" rel="noopener noreferrer"
+     aria-label="Открыть в 2GIS">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+    </svg>
+    <span>2GIS</span>
+  </a>
+
 </div>
 
 <script>
-const carousels = document.querySelectorAll('.carousel');
+(function () {
+  'use strict';
 
-carousels.forEach(carousel => {
-    const slides = carousel.querySelectorAll('img');
-    let index = 0;
+  /* Уважаем настройку «уменьшить движение» */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    setInterval(() => {
-        slides[index].classList.remove('active');
-        index = (index + 1) % slides.length;
-        slides[index].classList.add('active');
-    }, 4000);
-});
+  /* ══ Универсальная карусель ══════════════════════════ */
+  function makeCarousel(opts) {
+    var slides  = opts.slides;
+    var dotsBox = opts.dots;
+    var onShow  = opts.onShow || function () {};
+    var interval = opts.interval || 4500;
+    var index = 0, timer = null, paused = false;
 
-function openMenu(){
-    document.getElementById('menuModal').style.display='flex';
-    document.body.style.overflow = 'hidden';
-}
+    var dots = slides.map(function (_, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot' + (i === 0 ? ' is-active' : '');
+      b.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      b.addEventListener('click', function () { go(i, true); });
+      dotsBox.appendChild(b);
+      return b;
+    });
 
-function closeMenu(){
-    document.getElementById('menuModal').style.display='none';
-    document.body.style.overflow = 'auto';
-}
+    function pauseVideos(except) {
+      slides.forEach(function (s) {
+        var v = s.querySelector('video');
+        if (v && v !== except) v.pause();
+      });
+    }
+
+    function go(target, fromUser) {
+      index = (target + slides.length) % slides.length;
+
+      slides.forEach(function (s, i) {
+        s.classList.toggle('is-active', i === index);
+      });
+      dots.forEach(function (d, i) {
+        d.classList.toggle('is-active', i === index);
+      });
+      if (opts.onChange) opts.onChange(index);
+
+      var video = slides[index].querySelector('video');
+      pauseVideos(video);
+
+      stopTimer();
+
+      if (video) {
+        /* Видео-слайд: играем, а следующий запускаем по окончании */
+        video.muted = true;
+        var playing = video.play();
+        if (playing && playing.catch) playing.catch(function () {});
+        video.onended = function () { go(index + 1); };
+        video.onerror = function () { startTimer(); };
+        if (video.readyState === 0) startTimer(); // запасной вариант, если файла нет
+      } else {
+        startTimer();
+      }
+
+      if (fromUser) onShow(index);
+    }
+
+    function startTimer() {
+      if (reduceMotion) return;
+      stopTimer();
+      if (!paused) timer = setInterval(function () { go(index + 1); }, interval);
+    }
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function resume() {
+      var video = slides[index].querySelector('video');
+      if (video) {
+        var pr = video.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } else {
+        startTimer();
+      }
+    }
+
+    function setPaused(v) {
+      paused = v;
+      if (v) {
+        stopTimer();
+        pauseVideos(null);
+      } else {
+        resume();
+      }
+    }
+
+    return { go: go, start: function () { go(0, false); }, setPaused: setPaused,
+             current: function () { return index; } };
+  }
+
+  /* ══ 1. Hero ══════════════════════════════════════ */
+  var hero = document.getElementById('hero');
+  var heroSlides = [].slice.call(hero.querySelectorAll('.hero-slide'));
+  var heroC = makeCarousel({
+    slides: heroSlides,
+    dots: document.getElementById('heroDots'),
+    interval: 4200
+  });
+  heroC.start();
+
+  /* Пауза только по фокусу с клавиатуры — наведение не останавливает слайдер,
+     иначе курсор, оказавшийся над блоком при загрузке, «замораживает» его. */
+  hero.addEventListener('focusin', function () { heroC.setPaused(true); });
+  hero.addEventListener('focusout', function () { heroC.setPaused(false); });
+
+  /* Останавливаем, когда вкладка скрыта — экономия трафика */
+  document.addEventListener('visibilitychange', function () {
+    var hidden = document.hidden;
+    if (heroC) heroC.setPaused(hidden);
+    if (barnC) barnC.setPaused(hidden);
+  });
+
+  /* ══ 2. Барнхаусы ════════════════════════════════ */
+  var barn = document.getElementById('barn');
+  var track = document.getElementById('barnTrack');
+  var barnSlides = [].slice.call(track.querySelectorAll('.barn-slide'));
+
+  var barnC = makeCarousel({
+    slides: barnSlides,
+    dots: document.getElementById('barnDots'),
+    interval: 5000,
+    onChange: function (i) {
+      track.style.transform = 'translateX(-' + (i * 100) + '%)';
+    }
+  });
+  barnC.start();
+
+  barn.addEventListener('focusin', function () { barnC.setPaused(true); });
+  barn.addEventListener('focusout', function () { barnC.setPaused(false); });
+
+  document.getElementById('barnPrev').addEventListener('click', function () {
+    barnC.go(barnC.current() - 1, true);
+  });
+  document.getElementById('barnNext').addEventListener('click', function () {
+    barnC.go(barnC.current() + 1, true);
+  });
+
+  /* Свайп на телефоне */
+  var startX = 0, startY = 0, dragging = false;
+  barn.addEventListener('touchstart', function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dragging = true;
+  }, { passive: true });
+
+  barn.addEventListener('touchend', function (e) {
+    if (!dragging) return;
+    dragging = false;
+    var dx = startX - e.changedTouches[0].clientX;
+    var dy = startY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      barnC.go(barnC.current() + (dx > 0 ? 1 : -1), true);
+    }
+  }, { passive: true });
+
+  /* Клавиатура */
+  barn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft')  { barnC.go(barnC.current() - 1, true); }
+    if (e.key === 'ArrowRight') { barnC.go(barnC.current() + 1, true); }
+  });
+  barn.setAttribute('tabindex', '0');
+
+})();
 </script>
 
 </body>
