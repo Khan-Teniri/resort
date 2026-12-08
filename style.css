@@ -34,7 +34,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
 }
 
 img,
@@ -139,8 +139,8 @@ button {
 }
 
 .hero-logo {
-  width: 76px;
-  height: 76px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
   margin-bottom: 12px;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
@@ -398,7 +398,7 @@ button {
   text-align: center;
   font-size: 13px;
   color: var(--text-muted);
-  padding: 0 16px;
+  padding: 0 16px 12px;
 }
 
 .site-footer p {
