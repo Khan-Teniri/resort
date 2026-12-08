@@ -1,332 +1,370 @@
 document.addEventListener('DOMContentLoaded', () => {
   const categoriesBar = document.getElementById('categoriesBar');
   const menuRoot = document.getElementById('menuRoot');
-  const searchInput = document.getElementById('menuSearch');
-  const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
+  const menuSearch = document.getElementById('menuSearch');
+  const langButtons = document.querySelectorAll('.lang-btn');
 
   const cartBarWrap = document.getElementById('cartBarWrap');
   const openCartBtn = document.getElementById('openCartBtn');
   const cartBarCount = document.getElementById('cartBarCount');
   const cartBarTotal = document.getElementById('cartBarTotal');
+
   const cartModal = document.getElementById('cartModal');
   const closeCartBtn = document.getElementById('closeCartBtn');
   const cartItemsList = document.getElementById('cartItemsList');
   const modalTotalSum = document.getElementById('modalTotalSum');
-  const orderNote = document.getElementById('orderNote');
+  const orderNoteInput = document.getElementById('orderNote');
   const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
 
-  let currentLang = 'ru';
-  let searchQuery = '';
-  const cart = new Map();
-  let sectionObserver = null;
+  let currentLang = localStorage.getItem('khanteniri_lang') || 'ru';
+  if (!UI_I18N[currentLang]) currentLang = 'ru';
 
-  const FALLBACK_IMG =
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-        <rect width="200" height="200" fill="#dce4ef"/>
-        <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#5a6882" font-family="sans-serif" font-size="14" font-weight="600">ХАН-ТЕҢИРИ</text>
-      </svg>`
-    );
+  let activeCatId = MENU_CATEGORIES.length ? MENU_CATEGORIES[0].id : '';
+  let searchQuery = '';
+  const cart = new Map(); // id -> qty
+
+  // Универсальный хелпер для получения перевода (поддерживает и {ru, kg, en}, и обычные строки)
+  function loc(val, lang = currentLang) {
+    if (val && typeof val === 'object') {
+      return val[lang] || val.ru || Object.values(val)[0] || '';
+    }
+    return val != null ? String(val) : '';
+  }
 
   function t(key) {
-    return UI_I18N[currentLang]?.[key] || UI_I18N.ru[key] || key;
+    return (UI_I18N[currentLang] && UI_I18N[currentLang][key]) || UI_I18N.ru[key] || '';
   }
 
-  function applyTranslations() {
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-      el.textContent = t(el.dataset.i18n);
-    });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-      el.placeholder = t(el.dataset.i18nPlaceholder);
-    });
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
-  function renderMenu() {
-    const q = searchQuery.trim().toLowerCase();
-
-    const filteredCategories = MENU_CATEGORIES.map((cat) => {
-      const items = q
-        ? cat.items.filter(
-            (item) =>
-              item.name.toLowerCase().includes(q) ||
-              item.desc.toLowerCase().includes(q)
-          )
-        : cat.items;
-      return { ...cat, items };
-    }).filter((cat) => cat.items.length > 0);
-
-    categoriesBar.innerHTML = '';
-    filteredCategories.forEach((cat, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cat-btn' + (idx === 0 ? ' active' : '');
-      btn.dataset.target = cat.id;
-      btn.textContent = cat.title[currentLang] || cat.title.ru;
-      categoriesBar.appendChild(btn);
-    });
-
-    menuRoot.innerHTML = '';
-    if (!filteredCategories.length) {
-      menuRoot.innerHTML = `<p style="text-align:center;color:#5a6882;padding:32px 0;">${t('emptySearch')}</p>`;
-      return;
-    }
-
-    filteredCategories.forEach((cat) => {
-      const section = document.createElement('section');
-      section.id = cat.id;
-      section.className = 'menu-section';
-
-      const heading = document.createElement('h2');
-      heading.className = 'menu-section-title';
-      heading.textContent = cat.title[currentLang] || cat.title.ru;
-      section.appendChild(heading);
-
-      const grid = document.createElement('div');
-      grid.className = 'dishes-grid';
-
-      cat.items.forEach((item) => {
-        const qty = cart.get(item.id) || 0;
-        const card = document.createElement('article');
-        card.className = 'dish-card';
-        card.innerHTML = `
-          <img class="dish-img" src="${item.img}" alt="${item.name}" loading="lazy">
-          <div class="dish-body">
-            <div>
-              <h3 class="dish-title">${item.name}</h3>
-              <p class="dish-desc">${item.desc}</p>
-            </div>
-            <div class="dish-bottom">
-              <div class="dish-price-box">
-                <span class="dish-price">${item.price} ${t('currency')}</span>
-                <span class="dish-weight">${item.weight}</span>
-              </div>
-              <div class="qty-control">
-                <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="Уменьшить">−</button>
-                <span class="qty-val" data-qty-for="${item.id}">${qty}</span>
-                <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}" aria-label="Добавить">+</button>
-              </div>
-            </div>
-          </div>
-        `;
-        const imgEl = card.querySelector('.dish-img');
-        imgEl.addEventListener('error', () => {
-          if (imgEl.src !== FALLBACK_IMG) imgEl.src = FALLBACK_IMG;
-        });
-        grid.appendChild(card);
-      });
-
-      section.appendChild(grid);
-      menuRoot.appendChild(section);
-    });
-
-    setupScrollSpy();
-  }
-
-  let isDragging = false;
-  let dragStartX = 0;
-  let dragStartScroll = 0;
-  let hasDragged = false;
-
-  categoriesBar.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    hasDragged = false;
-    categoriesBar.classList.add('dragging');
-    dragStartX = e.pageX - categoriesBar.offsetLeft;
-    dragStartScroll = categoriesBar.scrollLeft;
-  });
-
-  window.addEventListener('mouseup', () => {
-    isDragging = false;
-    categoriesBar.classList.remove('dragging');
-  });
-
-  categoriesBar.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - categoriesBar.offsetLeft;
-    const walk = x - dragStartX;
-    if (Math.abs(walk) > 5) hasDragged = true;
-    categoriesBar.scrollLeft = dragStartScroll - walk;
-  });
-
-  categoriesBar.addEventListener('click', (e) => {
-    const btn = e.target.closest('.cat-btn');
-    if (!btn) return;
-    if (hasDragged) {
-      e.preventDefault();
-      return;
-    }
-
-    const targetSection = document.getElementById(btn.dataset.target);
-    if (!targetSection) return;
-
-    setActiveCategoryButton(btn.dataset.target);
-    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  function setActiveCategoryButton(targetId) {
-    const buttons = Array.from(categoriesBar.querySelectorAll('.cat-btn'));
-    buttons.forEach((b) => {
-      const isActive = b.dataset.target === targetId;
-      b.classList.toggle('active', isActive);
-      if (isActive) {
-        b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-    });
-  }
-
-  function setupScrollSpy() {
-    if (sectionObserver) sectionObserver.disconnect();
-    const sections = Array.from(menuRoot.querySelectorAll('.menu-section'));
-    if (!sections.length || !('IntersectionObserver' in window)) return;
-
-    sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveCategoryButton(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-155px 0px -65% 0px', threshold: 0 }
-    );
-
-    sections.forEach((sec) => sectionObserver.observe(sec));
-  }
-
-  function findDishById(id) {
+  function findItemById(id) {
     for (const cat of MENU_CATEGORIES) {
-      const found = cat.items.find((i) => i.id === id);
+      const found = cat.items.find((item) => item.id === id);
       if (found) return found;
     }
     return null;
   }
 
-  function updateQty(id, delta) {
-    const next = Math.max(0, (cart.get(id) || 0) + delta);
+  // Применение языка ко всем статическим элементам и перерисовка меню/корзины
+  function applyLanguage(lang) {
+    if (!UI_I18N[lang]) return;
+    currentLang = lang;
+    localStorage.setItem('khanteniri_lang', lang);
+    document.documentElement.lang = lang;
+
+    langButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
+    });
+
+    renderCategories();
+    renderMenu();
+    updateCartUI();
+  }
+
+  // Рендер горизонтальной полосы категорий
+  function renderCategories() {
+    if (!categoriesBar) return;
+    categoriesBar.innerHTML = MENU_CATEGORIES.map((cat) => {
+      const isActive = cat.id === activeCatId ? ' active' : '';
+      return `<button type="button" class="cat-btn${isActive}" data-cat="${escapeHtml(cat.id)}">${escapeHtml(loc(cat.title))}</button>`;
+    }).join('');
+  }
+
+  // Рендер секций и карточек блюд
+  function renderMenu() {
+    if (!menuRoot) return;
+    const q = searchQuery.trim().toLowerCase();
+    const currency = t('currency');
+    let html = '';
+
+    MENU_CATEGORIES.forEach((cat) => {
+      const filteredItems = cat.items.filter((item) => {
+        if (!q) return true;
+        // Ищем по всем языкам, чтобы поиск работал независимо от выбранной раскладки
+        const hay = [
+          loc(item.name, 'ru'),
+          loc(item.name, 'kg'),
+          loc(item.name, 'en'),
+          loc(item.desc, 'ru'),
+          loc(item.desc, 'kg'),
+          loc(item.desc, 'en')
+        ]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filteredItems.length) return;
+
+      const cardsHtml = filteredItems.map((item) => {
+        const qty = cart.get(item.id) || 0;
+        const name = escapeHtml(loc(item.name));
+        const desc = escapeHtml(loc(item.desc));
+        const weight = escapeHtml(loc(item.weight));
+        const img = escapeHtml(item.img || 'image/logo.png');
+
+        return `
+          <article class="dish-card" data-id="${escapeHtml(item.id)}">
+            <img class="dish-img" src="${img}" alt="${name}" loading="lazy" onerror="this.src='image/logo.png'">
+            <div class="dish-body">
+              <div>
+                <h3 class="dish-title">${name}</h3>
+                <p class="dish-desc">${desc}</p>
+              </div>
+              <div class="dish-bottom">
+                <div class="dish-price-box">
+                  <span class="dish-price">${item.price} ${escapeHtml(currency)}</span>
+                  <span class="dish-weight">${weight}</span>
+                </div>
+                <div class="qty-control">
+                  <button type="button" class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}" aria-label="Уменьшить">−</button>
+                  <span class="qty-val">${qty}</span>
+                  <button type="button" class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}" aria-label="Добавить">+</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      html += `
+        <section class="menu-section" id="${escapeHtml(cat.id)}">
+          <h2 class="menu-section-title">${escapeHtml(loc(cat.title))}</h2>
+          <div class="dishes-grid">${cardsHtml}</div>
+        </section>
+      `;
+    });
+
+    if (!html) {
+      html = `<p style="text-align:center;color:var(--text-muted);padding:32px 0;">${escapeHtml(t('emptySearch'))}</p>`;
+    }
+
+    menuRoot.innerHTML = html;
+  }
+
+  function changeQty(id, delta) {
+    const prev = cart.get(id) || 0;
+    const next = Math.max(0, prev + delta);
     if (next === 0) {
       cart.delete(id);
     } else {
       cart.set(id, next);
     }
-
-    document.querySelectorAll(`[data-qty-for="${id}"]`).forEach((el) => {
-      el.textContent = String(next);
-    });
-
-    syncCartUI();
+    renderMenu();
+    updateCartUI();
   }
 
-  function syncCartUI() {
+  function updateCartUI() {
     let totalCount = 0;
     let totalSum = 0;
+    const currency = t('currency');
 
     cart.forEach((qty, id) => {
-      const dish = findDishById(id);
-      if (!dish) return;
+      const item = findItemById(id);
+      if (!item) return;
       totalCount += qty;
-      totalSum += dish.price * qty;
+      totalSum += item.price * qty;
     });
 
-    cartBarWrap.hidden = totalCount === 0;
-    cartBarCount.textContent = `${t('cartWord')} · ${totalCount}`;
-    cartBarTotal.textContent = `${totalSum} ${t('currency')}`;
-    modalTotalSum.textContent = `${totalSum} ${t('currency')}`;
-
-    renderCartModalList();
-  }
-
-  function renderCartModalList() {
-    cartItemsList.innerHTML = '';
-    if (!cart.size) {
-      cartModal.hidden = true;
-      return;
+    if (cartBarWrap) {
+      cartBarWrap.hidden = totalCount === 0;
+    }
+    if (cartBarCount) {
+      cartBarCount.textContent = `${t('cartWord')} · ${totalCount}`;
+    }
+    if (cartBarTotal) {
+      cartBarTotal.textContent = `${totalSum} ${currency}`;
+    }
+    if (modalTotalSum) {
+      modalTotalSum.textContent = `${totalSum} ${currency}`;
     }
 
-    cart.forEach((qty, id) => {
-      const dish = findDishById(id);
-      if (!dish) return;
+    if (cartItemsList) {
+      if (totalCount === 0) {
+        cartItemsList.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin:16px 0;">${escapeHtml(t('emptyCart'))}</p>`;
+      } else {
+        let rowsHtml = '';
+        cart.forEach((qty, id) => {
+          const item = findItemById(id);
+          if (!item) return;
+          const rowSum = item.price * qty;
+          rowsHtml += `
+            <div class="cart-row">
+              <div class="cart-row-info">
+                <div class="cart-row-name">${escapeHtml(loc(item.name))}</div>
+                <div class="cart-row-sub">${item.price} ${escapeHtml(currency)} × ${qty} = ${rowSum} ${escapeHtml(currency)}</div>
+              </div>
+              <div class="qty-control">
+                <button type="button" class="qty-btn" data-action="dec" data-id="${escapeHtml(item.id)}">−</button>
+                <span class="qty-val">${qty}</span>
+                <button type="button" class="qty-btn" data-action="inc" data-id="${escapeHtml(item.id)}">+</button>
+              </div>
+            </div>
+          `;
+        });
+        cartItemsList.innerHTML = rowsHtml;
+      }
+    }
+  }
 
-      const row = document.createElement('div');
-      row.className = 'cart-row';
-      row.innerHTML = `
-        <div class="cart-row-info">
-          <div class="cart-row-name">${dish.name}</div>
-          <div class="cart-row-sub">${dish.price} × ${qty} = ${dish.price * qty} ${t('currency')}</div>
-        </div>
-        <div class="qty-control">
-          <button type="button" class="qty-btn" data-action="dec" data-id="${dish.id}">−</button>
-          <span class="qty-val">${qty}</span>
-          <button type="button" class="qty-btn" data-action="inc" data-id="${dish.id}">+</button>
-        </div>
-      `;
-      cartItemsList.appendChild(row);
+  // Переключение языков
+  langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.dataset.lang);
+    });
+  });
+
+  // Поиск по меню
+  if (menuSearch) {
+    menuSearch.addEventListener('input', (e) => {
+      searchQuery = e.target.value || '';
+      renderMenu();
     });
   }
 
-  document.body.addEventListener('click', (e) => {
+  // Клик по категории
+  if (categoriesBar) {
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+    let moved = false;
+
+    categoriesBar.addEventListener('mousedown', (e) => {
+      isDown = true;
+      moved = false;
+      startX = e.pageX - categoriesBar.offsetLeft;
+      scrollLeft = categoriesBar.scrollLeft;
+      categoriesBar.classList.add('dragging');
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDown = false;
+      categoriesBar.classList.remove('dragging');
+    });
+
+    categoriesBar.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - categoriesBar.offsetLeft;
+      const walk = x - startX;
+      if (Math.abs(walk) > 4) moved = true;
+      categoriesBar.scrollLeft = scrollLeft - walk;
+    });
+
+    categoriesBar.addEventListener('click', (e) => {
+      if (moved) return;
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      const catId = btn.dataset.cat;
+      activeCatId = catId;
+      renderCategories();
+      const targetSec = document.getElementById(catId);
+      if (targetSec) {
+        targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  // Подсветка активной категории при прокрутке
+  window.addEventListener('scroll', () => {
+    const sections = document.querySelectorAll('.menu-section');
+    let current = activeCatId;
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= 180) {
+        current = sec.id;
+      }
+    });
+    if (current && current !== activeCatId) {
+      activeCatId = current;
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        const active = btn.dataset.cat === activeCatId;
+        btn.classList.toggle('active', active);
+        if (active && categoriesBar) {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+    }
+  }, { passive: true });
+
+  // Кнопки + / - в списке блюд и в модалке корзины
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('.qty-btn');
     if (!btn) return;
     const id = btn.dataset.id;
     const delta = btn.dataset.action === 'inc' ? 1 : -1;
-    updateQty(id, delta);
+    changeQty(id, delta);
   });
 
-  openCartBtn.addEventListener('click', () => {
-    renderCartModalList();
-    cartModal.hidden = false;
-  });
-
-  closeCartBtn.addEventListener('click', () => {
-    cartModal.hidden = true;
-  });
-
-  cartModal.addEventListener('click', (e) => {
-    if (e.target === cartModal) cartModal.hidden = true;
-  });
-
-  sendWhatsappBtn.addEventListener('click', () => {
-    if (!cart.size) return;
-
-    const lines = ['Здравствуйте! Заказ из меню ХАН-ТЕҢИРИ:', ''];
-    let total = 0;
-    let idx = 1;
-
-    cart.forEach((qty, id) => {
-      const dish = findDishById(id);
-      if (!dish) return;
-      const sum = dish.price * qty;
-      total += sum;
-      lines.push(`${idx}. ${dish.name} — ${qty} шт. (${sum} сом)`);
-      idx++;
+  // Модалка корзины
+  if (openCartBtn && cartModal) {
+    openCartBtn.addEventListener('click', () => {
+      updateCartUI();
+      cartModal.hidden = false;
     });
+  }
 
-    lines.push('', `Итого: ${total} сом`);
-    const note = orderNote.value.trim();
-    if (note) {
-      lines.push(`Комментарий: ${note}`);
-    }
-
-    const url = `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.location.href = url;
-  });
-
-  searchInput.addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    renderMenu();
-  });
-
-  langButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentLang = btn.dataset.lang;
-      langButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      applyTranslations();
-      renderMenu();
-      syncCartUI();
+  if (closeCartBtn && cartModal) {
+    closeCartBtn.addEventListener('click', () => {
+      cartModal.hidden = true;
     });
-  });
+  }
 
-  applyTranslations();
-  renderMenu();
+  if (cartModal) {
+    cartModal.addEventListener('click', (e) => {
+      if (e.target === cartModal) cartModal.hidden = true;
+    });
+  }
+
+  // Отправка заказа в WhatsApp
+  if (sendWhatsappBtn) {
+    sendWhatsappBtn.addEventListener('click', () => {
+      if (cart.size === 0) return;
+      const lines = ['Здравствуйте! Заказ из меню ХАН-ТЕҢИРИ:'];
+      let total = 0;
+      let idx = 1;
+
+      cart.forEach((qty, id) => {
+        const item = findItemById(id);
+        if (!item) return;
+        const ruName = loc(item.name, 'ru');
+        const localName = loc(item.name, currentLang);
+        const label = localName !== ruName ? `${localName} (${ruName})` : ruName;
+        const sub = item.price * qty;
+        total += sub;
+        lines.push(`${idx}. ${label} × ${qty} = ${sub} сом`);
+        idx += 1;
+      });
+
+      lines.push(`
+Итого: ${total} сом`);
+      const note = orderNoteInput ? orderNoteInput.value.trim() : '';
+      if (note) {
+        lines.push(`Комментарий: ${note}`);
+      }
+
+      const url = `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(lines.join('
+'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  // Первый запуск
+  applyLanguage(currentLang);
 });
