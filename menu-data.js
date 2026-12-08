@@ -1,391 +1,223 @@
-// Номер WhatsApp ресторана ХАН-ТЕҢИРИ (международный формат без +)
-const RESTAURANT_WHATSAPP = '996706766767';
-
 // Переводы интерфейса (RU / KG / EN)
 const UI_I18N = {
   ru: {
-    back: '← На главную',
-    searchPlaceholder: 'Поиск блюда...',
-    cartTitle: 'Ваш заказ',
-    noteLabel: 'Комментарий / номер домика или стола',
-    notePlaceholder: 'Например: Барнхаус №3 или стол на террасе',
-    totalLabel: 'Итого:',
-    sendWa: 'Отправить заказ в WhatsApp',
-    cartWord: 'Корзина',
+    brand: 'ЦО ХАН-ТЕҢИРИ',
+    subtitle: 'Добро пожаловать в наш центр отдыха!',
+    searchPlaceholder: 'Поиск блюд...',
+    footer: '© ЦО Хан-Теңири. Время приготовления блюд: 30-40 минут.',
     currency: 'сом',
     emptySearch: 'Ничего не найдено по вашему запросу',
-    emptyCart: 'Корзина пока пуста'
+    cats: {
+      all: 'Все',
+      breakfast: 'Завтраки',
+      salads: 'Салаты',
+      starters: 'Закуски',
+      soups: 'Супы',
+      mains: 'Основные блюда',
+      desserts: 'Десерты',
+      drinks: 'Напитки',
+      bakery: 'Выпечка'
+    }
   },
   kg: {
-    back: '← Башкы бетке',
-    searchPlaceholder: 'Тамак издөө...',
-    cartTitle: 'Сиздин буйрутма',
-    noteLabel: 'Комментарий / үй же үстөл номери',
-    notePlaceholder: 'Мисалы: Барнхаус №3 же террасадагы үстөл',
-    totalLabel: 'Жалпы:',
-    sendWa: 'WhatsApp аркылуу жөнөтүү',
-    cartWord: 'Себет',
+    brand: 'ЭАБ ХАН-ТЕҢИРИ',
+    subtitle: 'Эс алуу борборубузга кош келиңиздер!',
+    searchPlaceholder: 'Тамактарды издөө...',
+    footer: '© ЦО Хан-Теңири. Тамактарды даярдоо убактысы: 30-40 мүнөт.',
     currency: 'сом',
     emptySearch: 'Сурооңуз боюнча эч нерсе табылган жок',
-    emptyCart: 'Себет азырынча бош'
+    cats: {
+      all: 'Бардыгы',
+      breakfast: 'Таңкы тамактар',
+      salads: 'Салаттар',
+      starters: 'Даамдар',
+      soups: 'Суюк тамактар',
+      mains: 'Негизги тамактар',
+      desserts: 'Таттуулар',
+      drinks: 'Суусундуктар',
+      bakery: 'Нан азыктары'
+    }
   },
   en: {
-    back: '← Home',
+    brand: 'RC KHAN-TENGRI',
+    subtitle: 'Welcome to our recreation center!',
     searchPlaceholder: 'Search dishes...',
-    cartTitle: 'Your Order',
-    noteLabel: 'Comment / cabin or table number',
-    notePlaceholder: 'E.g., Barnhouse #3 or terrace table',
-    totalLabel: 'Total:',
-    sendWa: 'Send order via WhatsApp',
-    cartWord: 'Cart',
-    currency: 'KGS',
-    emptySearch: 'No dishes found',
-    emptyCart: 'Your cart is empty'
+    footer: '© Khan-Tengri Center. Food preparation time: 30-40 minutes.',
+    currency: 'som',
+    emptySearch: 'No dishes found matching your search',
+    cats: {
+      all: 'All',
+      breakfast: 'Breakfast',
+      salads: 'Salads',
+      starters: 'Starters',
+      soups: 'Soups',
+      mains: 'Main Dishes',
+      desserts: 'Desserts',
+      drinks: 'Drinks',
+      bakery: 'Bakery'
+    }
   }
 };
 
-// Категории и блюда (фотографии положите в папку image/menu/)
-const MENU_CATEGORIES = [
+// Список блюд (можно заменять ссылки img на свои локальные пути, например 'image/menu/dish-1.webp')
+const MENU_ITEMS = [
+  // Завтраки
   {
-    id: 'cat-breakfast',
-    title: { ru: 'Завтраки', kg: 'Эртең мененки тамак', en: 'Breakfast' },
-    items: [
-      {
-        id: 'bf-1',
-        name: { ru: 'Шакшука по-горски', kg: 'Тоо шакшукасы', en: 'Mountain Shakshuka' },
-        desc: {
-          ru: 'Яйца в пряном томатном соусе с печёным перцем и зеленью',
-          kg: 'Бышырылган калемпир жана көк чөп кошулган жыпар жыттуу помидор соусундагы жумуртка',
-          en: 'Eggs poached in spiced tomato sauce with roasted peppers and fresh herbs'
-        },
-        weight: { ru: '320 г', kg: '320 г', en: '320 g' },
-        price: 390,
-        img: 'image/menu/bf-1.webp'
-      },
-      {
-        id: 'bf-2',
-        name: { ru: 'Каша овсяная с ягодами', kg: 'Мөмөлүү сулу боткосу', en: 'Oatmeal with Berries' },
-        desc: {
-          ru: 'На фермерском молоке со сливочным маслом и лесными ягодами',
-          kg: 'Фермердик сүткө каймак май жана токой мөмөлөрү кошулуп бышырылган ботко',
-          en: 'Cooked in farm milk with butter and wild forest berries'
-        },
-        weight: { ru: '280 г', kg: '280 г', en: '280 g' },
-        price: 290,
-        img: 'image/menu/bf-2.webp'
-      },
-      {
-        id: 'bf-3',
-        name: { ru: 'Сырники со сметаной и мёдом', kg: 'Каймак жана бал кошулган сырниктер', en: 'Cottage Cheese Pancakes' },
-        desc: {
-          ru: 'Нежные творожные сырники с горным мёдом',
-          kg: 'Тоо балы менен берилүүчү назик быштак сырниктери',
-          en: 'Tender syrniki served with sour cream and mountain honey'
-        },
-        weight: { ru: '250 г', kg: '250 г', en: '250 g' },
-        price: 360,
-        img: 'image/menu/bf-3.webp'
-      }
-    ]
+    cat: 'breakfast',
+    img: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=600&auto=format&fit=crop',
+    price: 420,
+    ru: { name: 'Овсяная каша', desc: 'Овсяная каша на молоке с ягодами' },
+    kg: { name: 'Сулу боткосу', desc: 'Сүт менен даярдалган сулу боткосу, мөмө-жемиштер менен' },
+    en: { name: 'Oatmeal', desc: 'Oatmeal cooked with milk and served with fresh berries' }
   },
   {
-    id: 'cat-bakery',
-    title: { ru: 'Выпечка', kg: 'Нан азыктары', en: 'Bakery' },
-    items: [
-      {
-        id: 'bk-1',
-        name: { ru: 'Боорсоки со сметаной', kg: 'Каймак кошулган боорсок', en: 'Boorsok with Sour Cream' },
-        desc: {
-          ru: 'Традиционные пышные боорсоки с домашним каймаком',
-          kg: 'Үй каймагы менен берилүүчү салттуу көпкөн боорсоктор',
-          en: 'Traditional fluffy fried dough served with homemade kaymak'
-        },
-        weight: { ru: '300 г', kg: '300 г', en: '300 g' },
-        price: 280,
-        img: 'image/menu/bk-1.webp'
-      },
-      {
-        id: 'bk-2',
-        name: { ru: 'Лепёшка из тандыра', kg: 'Тандыр нан', en: 'Tandoor Flatbread' },
-        desc: {
-          ru: 'Свежая горячая лепёшка с кунжутом',
-          kg: 'Күнжүт себилген жаңы ысык тандыр нан',
-          en: 'Freshly baked hot flatbread topped with sesame seeds'
-        },
-        weight: { ru: '220 г', kg: '220 г', en: '220 g' },
-        price: 90,
-        img: 'image/menu/bk-2.webp'
-      },
-      {
-        id: 'bk-3',
-        name: { ru: 'Хачапури по-аджарски', kg: 'Аджар хачапуриси', en: 'Adjarian Khachapuri' },
-        desc: {
-          ru: 'Лодочка из сдобного теста с сулугуни и желтком',
-          kg: 'Сулугуни сыры жана жумуртканын сарысы кошулган кайыкча нан',
-          en: 'Boat-shaped baked bread filled with suluguni cheese and egg yolk'
-        },
-        weight: { ru: '380 г', kg: '380 г', en: '380 g' },
-        price: 490,
-        img: 'image/menu/bk-3.webp'
-      }
-    ]
+    cat: 'breakfast',
+    img: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=600&auto=format&fit=crop',
+    price: 1090,
+    ru: { name: 'Фирменный Завтрак Хан-Теңири', desc: 'Манго, авокадо, микс салат, куриный шницель, жайя из конины, яйцо глазунья' },
+    kg: { name: 'Хан-Теңири фирмалык таңкы тамагы', desc: 'Манго, авокадо, салат микси, тооктун көкүрөк эти, жылкынын жаясы жана глазунья' },
+    en: { name: 'Khan-Tengri Signature Breakfast', desc: 'Fresh mango, avocado, mixed salad, chicken breast, horsemeat jaya, eggs' }
   },
   {
-    id: 'cat-sides',
-    title: { ru: 'Гарниры', kg: 'Гарнирлер', en: 'Side Dishes' },
-    items: [
-      {
-        id: 'sd-1',
-        name: { ru: 'Картофель по-деревенски', kg: 'Айылча бышырылган картошка', en: 'Country-Style Potatoes' },
-        desc: {
-          ru: 'Запечённые дольки картофеля с чесноком и розмарином',
-          kg: 'Сарымсак жана розмарин менен меште бышырылган картошка тилимдери',
-          en: 'Oven-roasted potato wedges with garlic and rosemary'
-        },
-        weight: { ru: '200 г', kg: '200 г', en: '200 g' },
-        price: 220,
-        img: 'image/menu/sd-1.webp'
-      },
-      {
-        id: 'sd-2',
-        name: { ru: 'Овощи на гриле', kg: 'Грилде бышырылган жашылчалар', en: 'Grilled Vegetables' },
-        desc: {
-          ru: 'Цукини, баклажан, болгарский перец и шампиньоны на углях',
-          kg: 'Чокко какталган цукини, баклажан, болгар калемпири жана козу карын',
-          en: 'Charcoal-grilled zucchini, eggplant, bell pepper, and mushrooms'
-        },
-        weight: { ru: '220 г', kg: '220 г', en: '220 g' },
-        price: 310,
-        img: 'image/menu/sd-2.webp'
-      },
-      {
-        id: 'sd-3',
-        name: { ru: 'Рис рассыпчатый', kg: 'Демделген күрүч', en: 'Steamed Basmati Rice' },
-        desc: {
-          ru: 'Отварной рис басмати со сливочным маслом',
-          kg: 'Каймак май кошулуп бышырылган басмати күрүчү',
-          en: 'Fluffy basmati rice finished with a touch of butter'
-        },
-        weight: { ru: '180 г', kg: '180 г', en: '180 g' },
-        price: 180,
-        img: 'image/menu/sd-3.webp'
-      }
-    ]
+    cat: 'breakfast',
+    img: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=600&auto=format&fit=crop',
+    price: 520,
+    ru: { name: 'Сырники с ягодами', desc: 'Нежный творог, яйцо, сливки, мука и свежие ягоды' },
+    kg: { name: 'Мөмө-жемиштер менен быштак куймагы', desc: 'Назик быштак, жумуртка, каймак, ун жана жаңы мөмө-жемиштер' },
+    en: { name: 'Cottage Cheese Pancakes', desc: 'Tender cottage cheese, eggs, cream, flour, and fresh berries' }
   },
   {
-    id: 'cat-salads',
-    title: { ru: 'Салаты', kg: 'Салаттар', en: 'Salads' },
-    items: [
-      {
-        id: 'sl-1',
-        name: { ru: 'Хан-Теңири фирменный', kg: '«Хан-Теңири» фирмалык салаты', en: 'Khan-Tengri Signature Salad' },
-        desc: {
-          ru: 'Тёплая говяжья вырезка, микс-салат, черри и ореховый соус',
-          kg: 'Жылуу уй этинин сулп эти, микс-салат, черри помидору жана жаңгак соусу',
-          en: 'Warm beef tenderloin, mixed greens, cherry tomatoes, and walnut dressing'
-        },
-        weight: { ru: '260 г', kg: '260 г', en: '260 g' },
-        price: 540,
-        img: 'image/menu/sl-1.webp'
-      },
-      {
-        id: 'sl-2',
-        name: { ru: 'Греческий салат', kg: 'Грек салаты', en: 'Greek Salad' },
-        desc: {
-          ru: 'Свежие овощи, маслины, сыр фета и оливковое масло',
-          kg: 'Жаңы жашылчалар, зайтун, фета сыры жана зайтун майы',
-          en: 'Fresh vegetables, Kalamata olives, feta cheese, and olive oil'
-        },
-        weight: { ru: '250 г', kg: '250 г', en: '250 g' },
-        price: 410,
-        img: 'image/menu/sl-2.webp'
-      },
-      {
-        id: 'sl-3',
-        name: { ru: 'Цезарь с курицей', kg: 'Тоок эти кошулган Цезарь', en: 'Chicken Caesar Salad' },
-        desc: {
-          ru: 'Хрустящий романо, куриное филе гриль, пармезан и соус Цезарь',
-          kg: 'Кытырак романо салаты, гриль тоок эти, пармезан жана Цезарь соусу',
-          en: 'Crisp romaine lettuce, grilled chicken breast, parmesan, and Caesar dressing'
-        },
-        weight: { ru: '260 г', kg: '260 г', en: '260 g' },
-        price: 460,
-        img: 'image/menu/sl-3.webp'
-      }
-    ]
+    cat: 'breakfast',
+    img: 'https://images.unsplash.com/photo-1590412200988-a436970781fa?w=600&auto=format&fit=crop',
+    price: 950,
+    ru: { name: 'Шакшука', desc: 'Яйца, тушённые в ароматном соусе из томата, сыр фета, лук и специи' },
+    kg: { name: 'Шакшука', desc: 'Томат соуста бышырылган жумурткасы, фета сыры, пияз жана татымалдар' },
+    en: { name: 'Shakshuka', desc: 'Eggs simmered in aromatic tomato sauce with feta cheese, onion, and spices' }
+  },
+
+  // Салаты
+  {
+    cat: 'salads',
+    img: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=600&auto=format&fit=crop',
+    price: 800,
+    ru: { name: 'Салат Цезарь', desc: 'Куриное бедро, салат айсберг, томаты черри, хрустящий хлеб, соус Цезарь и пармезан' },
+    kg: { name: 'Цезарь салаты', desc: 'Тооктун сан эти, айсберг салаты, черри помидорлору, кытырак нан, Цезарь соусу' },
+    en: { name: 'Caesar Salad', desc: 'Chicken thigh, iceberg lettuce, cherry tomatoes, crispy bread, Caesar dressing, Parmesan' }
   },
   {
-    id: 'cat-snacks',
-    title: { ru: 'Закуски', kg: 'Закускалар', en: 'Starters' },
-    items: [
-      {
-        id: 'sn-1',
-        name: { ru: 'Мясное ассорти', kg: 'Эт ассортиси', en: 'Assorted Meats Platter' },
-        desc: {
-          ru: 'Казы, чучук, говяжий язык и запечённая буженина с хреном',
-          kg: 'Казы, чучук, уй тили жана хрен соусу менен бышырылган буженина',
-          en: 'Kazy, chuchuk, beef tongue, and roast pork with horseradish'
-        },
-        weight: { ru: '350 г', kg: '350 г', en: '350 g' },
-        price: 890,
-        img: 'image/menu/sn-1.webp'
-      },
-      {
-        id: 'sn-2',
-        name: { ru: 'Сырная тарелка', kg: 'Сыр табагы', en: 'Cheese Board' },
-        desc: {
-          ru: 'Пармезан, дорблю, сулугуни, мёд, грецкий орех и виноград',
-          kg: 'Пармезан, дорблю, сулугуни, тоо балы, жаңгак жана жүзүм',
-          en: 'Parmesan, blue cheese, suluguni, mountain honey, walnuts, and grapes'
-        },
-        weight: { ru: '280 г', kg: '280 г', en: '280 g' },
-        price: 760,
-        img: 'image/menu/sn-2.webp'
-      }
-    ]
+    cat: 'salads',
+    img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&auto=format&fit=crop',
+    price: 700,
+    ru: { name: 'Хрустящие баклажаны со страчателлой', desc: 'Обжаренные баклажаны, творожный сыр, кинза, кунжут и соус Криспи' },
+    kg: { name: 'Страчателла менен кытырак баклажан', desc: 'Куурулган баклажан, творожный сыр, кинза, кунжут жана Криспи соусу' },
+    en: { name: 'Crispy Eggplant with Stracciatella', desc: 'Eggplant fried until crispy, cottage cheese, cilantro, sesame, crispy sauce' }
   },
   {
-    id: 'cat-soups',
-    title: { ru: 'Супы', kg: 'Шорполор', en: 'Soups' },
-    items: [
-      {
-        id: 'sp-1',
-        name: { ru: 'Шорпо из горного барашка', kg: 'Тоо козусунун шорпосу', en: 'Mountain Lamb Shorpo' },
-        desc: {
-          ru: 'Наваристый бульон на косточке с крупными овощами и зеленью',
-          kg: 'Сөөктүү кой этинен жашылчалар жана көк чөп кошулуп кайнатылган коюу шорпо',
-          en: 'Rich bone-in lamb broth simmered with hearty vegetables and herbs'
-        },
-        weight: { ru: '400 г', kg: '400 г', en: '400 g' },
-        price: 480,
-        img: 'image/menu/sp-1.webp'
-      },
-      {
-        id: 'sp-2',
-        name: { ru: 'Чечевичный крем-суп', kg: 'Жасмык крем-шорпосу', en: 'Red Lentil Cream Soup' },
-        desc: {
-          ru: 'Нежный суп из красной чечевицы с гренками и лимоном',
-          kg: 'Кытырак нан жана лимон менен берилүүчү кызыл жасмык шорпосу',
-          en: 'Velvety red lentil soup served with croutons and fresh lemon'
-        },
-        weight: { ru: '320 г', kg: '320 г', en: '320 g' },
-        price: 340,
-        img: 'image/menu/sp-2.webp'
-      }
-    ]
+    cat: 'salads',
+    img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&auto=format&fit=crop',
+    price: 750,
+    ru: { name: 'Греческий салат', desc: 'Свежие огурцы, помидоры, красный перец, микс зелени, оливки, каперсы, орегано' },
+    kg: { name: 'Грек салаты', desc: 'Жаңы бадыраң, помидор, болгар калемпири, жашылчалардын микси, зайтун, грек соусу' },
+    en: { name: 'Greek Salad', desc: 'Fresh cucumbers, tomatoes, bell pepper, mixed greens, olives, capers, Greek dressing' }
+  },
+
+  // Закуски
+  {
+    cat: 'starters',
+    img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop',
+    price: 2400,
+    ru: { name: 'Мясное Ассорти', desc: 'Копчёная курица, жая из конины, брискет, казы, карта и копчёный чучук' },
+    kg: { name: 'Эт ассорти', desc: 'Ышталган тоок эти, жылкынын жаясы, казы, карта жана чучук' },
+    en: { name: 'Meat Assortment', desc: 'Smoked chicken, horsemeat jaya, beef brisket, kazy, karta, smoked chuchuk' }
   },
   {
-    id: 'cat-mains',
-    title: { ru: 'Основные блюда', kg: 'Негизги тамактар', en: 'Main Courses' },
-    items: [
-      {
-        id: 'mn-1',
-        name: { ru: 'Форель на углях', kg: 'Чокко бышырылган форель', en: 'Charcoal-Grilled Trout' },
-        desc: {
-          ru: 'Свежая речная форель с лимоном, травами и гранатовым соусом',
-          kg: 'Лимон, жыпар жыттуу чөптөр жана анар соусу менен даярдалган жаңы дарыя форели',
-          en: 'Fresh river trout grilled with lemon, herbs, and pomegranate glaze'
-        },
-        weight: { ru: '350 г', kg: '350 г', en: '350 g' },
-        price: 790,
-        img: 'image/menu/mn-1.webp'
-      },
-      {
-        id: 'mn-2',
-        name: { ru: 'Куурдак по-кыргызски', kg: 'Кыргызча куурдак', en: 'Kyrgyz-Style Kuurdak' },
-        desc: {
-          ru: 'Обжаренная баранина с картофелем, луком и специями',
-          kg: 'Картошка, пияз жана татымалдар кошулуп куурулган кой эти',
-          en: 'Pan-seared tender lamb sautéed with potatoes, onions, and spices'
-        },
-        weight: { ru: '380 г', kg: '380 г', en: '380 g' },
-        price: 680,
-        img: 'image/menu/mn-2.webp'
-      },
-      {
-        id: 'mn-3',
-        name: { ru: 'Стейк Рибай', kg: 'Рибай стейки', en: 'Ribeye Steak' },
-        desc: {
-          ru: 'Мраморная говядина прожарки medium с перечным соусом',
-          kg: 'Калемпир соусу менен medium даражада бышырылган мрамор уй эти',
-          en: 'Medium-grilled marbled beef ribeye served with peppercorn sauce'
-        },
-        weight: { ru: '320 г', kg: '320 г', en: '320 g' },
-        price: 1350,
-        img: 'image/menu/mn-3.webp'
-      }
-    ]
+    cat: 'starters',
+    img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop',
+    price: 2100,
+    ru: { name: 'Сырная тарелка', desc: 'Пармезан, чеддер, камамбер, дорблю, ягоды, орехи, горный мед' },
+    kg: { name: 'Сыр табагы', desc: 'Пармезан, чеддер, камамбер, дорблю. Жемиштер, жаңгактар жана тоо балы' },
+    en: { name: 'Cheese Platter', desc: 'Parmesan, cheddar, Camembert, Dorblu, served with berries, nuts, mountain honey' }
+  },
+
+  // Супы
+  {
+    cat: 'soups',
+    img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&auto=format&fit=crop',
+    price: 700,
+    ru: { name: 'Горный Шорпо', desc: 'Насыщенный говяжий бульон, говяжье ребро, картофель, морковь, нут' },
+    kg: { name: 'Шорпо', desc: 'Уй шорпосу, уйдун кабыргасы, картөшкө, сабиз жана нокот' },
+    en: { name: 'Mountain Shorpo', desc: 'Rich beef broth with beef ribs, potatoes, carrots, and chickpeas' }
   },
   {
-    id: 'cat-desserts',
-    title: { ru: 'Десерты', kg: 'Десерттер', en: 'Desserts' },
-    items: [
-      {
-        id: 'ds-1',
-        name: { ru: 'Медовик домашний', kg: 'Үй медовиги', en: 'Homemade Honey Cake' },
-        desc: {
-          ru: 'Тонкие медовые коржи со сметанно-сливочным кремом',
-          kg: 'Каймак-каймак май креми сүйкөлгөн жука балдуу кабаттар',
-          en: 'Delicate honey-infused layers with whipped sour cream frosting'
-        },
-        weight: { ru: '160 г', kg: '160 г', en: '160 g' },
-        price: 320,
-        img: 'image/menu/ds-1.webp'
-      },
-      {
-        id: 'ds-2',
-        name: { ru: 'Чизкейк Сан-Себастьян', kg: 'Сан-Себастьян чизкейки', en: 'San Sebastian Cheesecake' },
-        desc: {
-          ru: 'Обожжённый сливочный чизкейк с ягодным топпингом',
-          kg: 'Мөмө соусу менен берилүүчү кызартып бышырылган каймактуу чизкейк',
-          en: 'Basque burnt creamy cheesecake topped with berry compote'
-        },
-        weight: { ru: '170 г', kg: '170 г', en: '170 g' },
-        price: 380,
-        img: 'image/menu/ds-2.webp'
-      }
-    ]
+    cat: 'soups',
+    img: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=600&auto=format&fit=crop',
+    price: 900,
+    ru: { name: 'Том Ям', desc: 'Креветки, сибас, форель, кокосовое молоко, рис, кинза, лемонграсс' },
+    kg: { name: 'Том Ям', desc: 'Креветка, сибас, форель, кокос сүтү, күрүч, кунжут, кинза, лимонграсс' },
+    en: { name: 'Tom Yum', desc: 'Shrimp, sea bass, trout, coconut milk, rice, sesame, cilantro, lemongrass' }
+  },
+
+  // Основные блюда
+  {
+    cat: 'mains',
+    img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop',
+    price: 1200,
+    ru: { name: 'Куурдак из баранины', desc: 'Каре ягненка, запеченный картофель, репчатый лук, микс зелени, сливочное масло' },
+    kg: { name: 'Куурдак', desc: 'Койдун кабыргасы, куурулган картөшкө, маринаддалган пияз, сары май' },
+    en: { name: 'Lamb Kuurdak', desc: 'Lamb rack, roasted potatoes, onion, mixed greens, butter' }
   },
   {
-    id: 'cat-drinks',
-    title: { ru: 'Напитки', kg: 'Суусундуктар', en: 'Drinks' },
-    items: [
-      {
-        id: 'dr-1',
-        name: { ru: 'Чай облепиховый с мёдом', kg: 'Бал кошулган чычырканак чайы', en: 'Sea Buckthorn & Honey Tea' },
-        desc: {
-          ru: 'Ароматный горячий чай со свежей облепихой, апельсином и мятой',
-          kg: 'Жаңы чычырканак, апельсин жана жалбыз кошулган жыпар жыттуу ысык чай',
-          en: 'Aromatic hot tea brewed with fresh sea buckthorn, orange, and mint'
-        },
-        weight: { ru: '800 мл', kg: '800 мл', en: '800 ml' },
-        price: 350,
-        img: 'image/menu/dr-1.webp'
-      },
-      {
-        id: 'dr-2',
-        name: { ru: 'Горный травяной сбор', kg: 'Тоо чөптөрүнөн чай', en: 'Mountain Herbal Tea' },
-        desc: {
-          ru: 'Чабрец, душица, мята и шиповник из ущелья Ала-Арча',
-          kg: 'Ала-Арча капчыгайынан терилген кийик оту, көк чай чөп, жалбыз жана ит мурун',
-          en: 'Wild thyme, oregano, mint, and rosehip gathered in Ala-Archa Gorge'
-        },
-        weight: { ru: '800 мл', kg: '800 мл', en: '800 ml' },
-        price: 300,
-        img: 'image/menu/dr-2.webp'
-      },
-      {
-        id: 'dr-3',
-        name: { ru: 'Домашний лимонад Ягодный', kg: 'Үй мөмө лимонады', en: 'Homemade Berry Lemonade' },
-        desc: {
-          ru: 'Освежающий лимонад из малины, смородины и мяты',
-          kg: 'Малина, карагат жана жалбыздан жасалган сергитүүчү лимонад',
-          en: 'Refreshing house lemonade infused with raspberry, blackcurrant, and mint'
-        },
-        weight: { ru: '1000 мл', kg: '1000 мл', en: '1000 ml' },
-        price: 390,
-        img: 'image/menu/dr-3.webp'
-      }
-    ]
+    cat: 'mains',
+    img: 'https://images.unsplash.com/photo-1558030006-450675393462?w=600&auto=format&fit=crop',
+    price: 2300,
+    ru: { name: 'Стейк Рибай с овощами', desc: 'Сочный стейк Рибай, овощи на гриле, фирменный соус' },
+    kg: { name: 'Жашылчалар менен Рибай стейк', desc: 'Рибай стейк, грильде бышырылган жашылчалар' },
+    en: { name: 'Ribeye Steak with Vegetables', desc: 'Juicy Ribeye steak served with grilled vegetables' }
+  },
+  {
+    cat: 'mains',
+    img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop',
+    price: 900,
+    ru: { name: 'Бургер с говядиной', desc: 'Котлета из говядины, манговый айоли, барбекю соус, сыр, картофель фри' },
+    kg: { name: 'Бургер', desc: 'Уй этинен жасалган котлета, манго айоли, барбекю соусу, фри картөшкөсү' },
+    en: { name: 'Beef Burger with Fries', desc: 'Beef patty, mango aioli, barbecue sauce, mozzarella, cheddar, fries' }
+  },
+
+  // Десерты
+  {
+    cat: 'desserts',
+    img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=600&auto=format&fit=crop',
+    price: 600,
+    ru: { name: 'Тирамису', desc: 'Классический итальянский десерт с маскарпоне и печеньем савоярди' },
+    kg: { name: 'Тирамису боулу', desc: 'Маскарпоне жана савоярди печеньеси менен классикалык италиялык десерт' },
+    en: { name: 'Tiramisu', desc: 'Classic Italian dessert made with mascarpone, cream, and ladyfinger biscuits' }
+  },
+
+  // Напитки
+  {
+    cat: 'drinks',
+    img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop',
+    price: 300,
+    ru: { name: 'Листовой чай (1000 мл)', desc: 'Ассам, Эрл Грей или Те Гуань Инь на ваш выбор' },
+    kg: { name: 'Листовой чай (1000 мл)', desc: 'Ассам, Эрл Грей же Те Гуань Инь тандоо боюнча' },
+    en: { name: 'Loose Leaf Tea (1000 ml)', desc: 'Assam, Earl Grey, or Tieguanyin' }
+  },
+
+  // Выпечка
+  {
+    cat: 'bakery',
+    img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop',
+    price: 120,
+    ru: { name: 'Лепёшка из тандыра', desc: 'Горячая свежеиспечённая лепёшка с кунжутом' },
+    kg: { name: 'Тандыр нан', desc: 'Күнжүт себилген жаңы бышкан ысык тандыр нан' },
+    en: { name: 'Tandoor Flatbread', desc: 'Freshly baked hot flatbread topped with sesame seeds' }
+  },
+  {
+    cat: 'bakery',
+    img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&auto=format&fit=crop',
+    price: 320,
+    ru: { name: 'Боорсоки со сметаной', desc: 'Пышные горячие боорсоки с домашним каймаком' },
+    kg: { name: 'Каймак кошулган боорсок', desc: 'Үй каймагы менен берилүүчү ысык көпкөн боорсоктор' },
+    en: { name: 'Boorsok with Sour Cream', desc: 'Fluffy hot fried dough served with homemade kaymak' }
   }
 ];
