@@ -3,89 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Меню — ХАН-ТЕҢИРИ</title>
-  <meta name="description" content="Онлайн-меню ресторана ХАН-ТЕҢИРИ в ущелье Ала-Арча. Заказ блюд в барнхаусы и на террасу.">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="ХАН-ТЕҢИРИ">
-  <meta property="og:url" content="https://khan-teniri.github.io/resort/menu.html">
-  <meta property="og:title" content="Меню — ХАН-ТЕҢИРИ">
-  <meta property="og:description" content="Онлайн-меню ресторана в ущелье Ала-Арча: блюда, напитки, десерты и заказ в WhatsApp.">
-  <meta property="og:image" content="https://khan-teniri.github.io/resort/image/preview.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
+  <title>Меню — ЦО ХАН-ТЕҢИРИ</title>
   <link rel="icon" type="image/png" href="image/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="menu-page">
 
-  <!-- ЛИПКАЯ ШАПКА МЕНЮ -->
-  <header class="menu-header">
-    <div class="menu-header-inner">
-      <div class="menu-top-bar">
-        <a href="index.html" class="back-link" data-i18n="back">← На главную</a>
-        <span class="menu-brand">ХАН-ТЕҢИРИ</span>
-        <div class="langs" role="group" aria-label="Выбор языка">
-          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
-          <button type="button" class="lang-btn" data-lang="kg">KG</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
+  <div class="top-bar-wrap">
+    <div class="top-bar">
+      <a href="index.html" class="top-brand" data-i18n="brand">ЦО ХАН-ТЕҢИРИ</a>
+      <div class="lang-switch" role="group" aria-label="Выбор языка">
+        <button type="button" class="lang-btn active" data-lang="ru">РУС</button>
+        <button type="button" class="lang-btn" data-lang="kg">КЫРГ</button>
+        <button type="button" class="lang-btn" data-lang="en">ENG</button>
       </div>
-
-      <!-- Поиск по меню -->
-      <div class="menu-search-wrap">
-        <input
-          type="search"
-          id="menuSearch"
-          class="menu-search"
-          placeholder="Поиск блюда..."
-          data-i18n-placeholder="searchPlaceholder"
-          autocomplete="off">
-      </div>
-
-      <!-- Горизонтальная слайд-полоса категорий -->
-      <nav class="categories-bar" id="categoriesBar" aria-label="Категории меню"></nav>
     </div>
+  </div>
+
+  <header class="menu-hero">
+    <div class="logo-icon">
+      <img
+        src="image/logo.png"
+        alt="Логотип ХАН-ТЕҢИРИ"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+      <span class="logo-fallback" style="display:none;" aria-hidden="true">🏔️</span>
+    </div>
+    <h1 id="headerTitle">ХАН-ТЕҢИРИ</h1>
+    <p id="headerSubtitle" data-i18n="subtitle">Добро пожаловать в наш центр отдыха!</p>
   </header>
 
-  <!-- СПИСОК КАТЕГОРИЙ И БЛЮД (генерируется из menu-data.js) -->
-  <main class="container menu-container" id="menuRoot"></main>
-
-  <!-- ПЛАВАЮЩАЯ КНОПКА КОРЗИНЫ -->
-  <div class="cart-bar-wrap" id="cartBarWrap" hidden>
-    <button type="button" class="cart-bar-btn" id="openCartBtn">
-      <span id="cartBarCount">Корзина · 0</span>
-      <span id="cartBarTotal">0 сом</span>
-    </button>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ -->
-  <div class="modal-backdrop" id="cartModal" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
-      <div class="modal-head">
-        <h2 id="cartModalTitle" data-i18n="cartTitle">Ваш заказ</h2>
-        <button type="button" class="modal-close" id="closeCartBtn" aria-label="Закрыть">✕</button>
-      </div>
-
-      <div class="cart-items" id="cartItemsList"></div>
-
-      <div class="cart-note-wrap">
-        <label for="orderNote" data-i18n="noteLabel">Комментарий / номер домика или стола</label>
-        <input type="text" id="orderNote" data-i18n-placeholder="notePlaceholder" placeholder="Например: Барнхаус №3 или стол на террасе">
-      </div>
-
-      <div class="modal-foot">
-        <div class="cart-sum-row">
-          <span data-i18n="totalLabel">Итого:</span>
-          <strong id="modalTotalSum">0 сом</strong>
-        </div>
-        <button type="button" class="btn-whatsapp-order" id="sendWhatsappBtn" data-i18n="sendWa">
-          Отправить заказ в WhatsApp
-        </button>
-      </div>
+  <div class="controls">
+    <div class="search-box">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Поиск блюд..."
+        data-i18n-placeholder="searchPlaceholder"
+        autocomplete="off">
     </div>
+    <div class="categories" id="catContainer" role="tablist" aria-label="Категории меню"></div>
   </div>
+
+  <main class="menu-grid" id="menuGrid"></main>
+
+  <footer class="menu-footer">
+    <p id="footerText" data-i18n="footer">© ЦО Хан-Теңири. Время приготовления блюд: 30-40 минут.</p>
+  </footer>
 
   <script src="menu-data.js" defer></script>
   <script src="menu.js" defer></script>
