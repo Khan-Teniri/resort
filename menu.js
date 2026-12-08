@@ -21,9 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let activeCatId = MENU_CATEGORIES.length ? MENU_CATEGORIES[0].id : '';
   let searchQuery = '';
-  const cart = new Map(); // id -> qty
+  const cart = new Map();
 
-  // Универсальный хелпер для получения перевода (поддерживает и {ru, kg, en}, и обычные строки)
   function loc(val, lang = currentLang) {
     if (val && typeof val === 'object') {
       return val[lang] || val.ru || Object.values(val)[0] || '';
@@ -51,7 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  // Применение языка ко всем статическим элементам и перерисовка меню/корзины
   function applyLanguage(lang) {
     if (!UI_I18N[lang]) return;
     currentLang = lang;
@@ -77,7 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCartUI();
   }
 
-  // Рендер горизонтальной полосы категорий
   function renderCategories() {
     if (!categoriesBar) return;
     categoriesBar.innerHTML = MENU_CATEGORIES.map((cat) => {
@@ -86,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
-  // Рендер секций и карточек блюд
   function renderMenu() {
     if (!menuRoot) return;
     const q = searchQuery.trim().toLowerCase();
@@ -96,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
     MENU_CATEGORIES.forEach((cat) => {
       const filteredItems = cat.items.filter((item) => {
         if (!q) return true;
-        // Ищем по всем языкам, чтобы поиск работал независимо от выбранной раскладки
         const hay = [
           loc(item.name, 'ru'),
           loc(item.name, 'kg'),
@@ -223,14 +218,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Переключение языков
   langButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       applyLanguage(btn.dataset.lang);
     });
   });
 
-  // Поиск по меню
   if (menuSearch) {
     menuSearch.addEventListener('input', (e) => {
       searchQuery = e.target.value || '';
@@ -238,7 +231,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Клик по категории
   if (categoriesBar) {
     let isDown = false;
     let startX = 0;
@@ -281,7 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Подсветка активной категории при прокрутке
   window.addEventListener('scroll', () => {
     const sections = document.querySelectorAll('.menu-section');
     let current = activeCatId;
@@ -303,7 +294,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, { passive: true });
 
-  // Кнопки + / - в списке блюд и в модалке корзины
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.qty-btn');
     if (!btn) return;
@@ -312,7 +302,6 @@ document.addEventListener('DOMContentLoaded', () => {
     changeQty(id, delta);
   });
 
-  // Модалка корзины
   if (openCartBtn && cartModal) {
     openCartBtn.addEventListener('click', () => {
       updateCartUI();
@@ -332,7 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Отправка заказа в WhatsApp
   if (sendWhatsappBtn) {
     sendWhatsappBtn.addEventListener('click', () => {
       if (cart.size === 0) return;
@@ -352,19 +340,18 @@ document.addEventListener('DOMContentLoaded', () => {
         idx += 1;
       });
 
-      lines.push(`
-Итого: ${total} сом`);
+      lines.push('');
+      lines.push(`Итого: ${total} сом`);
+
       const note = orderNoteInput ? orderNoteInput.value.trim() : '';
       if (note) {
         lines.push(`Комментарий: ${note}`);
       }
 
-      const url = `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(lines.join('
-'))}`;
+      const url = `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     });
   }
 
-  // Первый запуск
   applyLanguage(currentLang);
 });
